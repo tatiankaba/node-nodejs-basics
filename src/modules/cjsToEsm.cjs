@@ -1,8 +1,9 @@
-const path = require('node:path');
-const { release, version } = require('node:os');
-const { createServer: createServerHttp } = require('node:http');
-
-require('./files/c.cjs');
+import path from 'node:path';
+import { release, version } from 'node:os';
+import { createServer, createServerHttp } from 'node:http';
+import * as Hello from '.c.mjs';
+import * as a from './files/a.json';
+import * as b from './files/b.json';
 
 const random = Math.random();
 
