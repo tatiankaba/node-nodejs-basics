@@ -1,18 +1,20 @@
-import { createWriteStream } from 'node:fs';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { dirname } from 'path';
 
 const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __dirname = path.dirname(__filename);
+const fileLocation = path.join(__dirname, 'files', 'fileToWrite.txt');
+
 
 const write = async () => {
-    const filePath = join(__dirname, 'files', 'fileToWrite.txt');
-    const writableStream = createWriteStream(filePath, { encoding: 'utf-8' });
-    process.stdin.pipe(writableStream);
-    console.log('Insert text, write Ctrl + D to terminate):');
-    writableStream.on('finish', () => {
-    console.log('Done!');
-  });
+ const ws = fs.createWriteStream(fileLocation);
+  process.stdout.write('Type your text\n');
+  process.stdin.on('data', (chunk) => {
+    ws.write(chunk);
+  })
+ 
 };
 
 await write();

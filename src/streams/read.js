@@ -1,14 +1,24 @@
-import { createReadStream } from 'node:fs';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import fs from 'fs';
+import { fileURLToPath } from 'url';
+import path from 'path';
 
 const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __dirname = path.dirname(__filename);
+
+const pathFile = path.join(__dirname, '/files/fileToRead.txt')
 
 const read = async () => {
-  const filePath = join(__dirname, 'files', 'fileToRead.txt');
-  const readableStream = createReadStream(filePath, { encoding: 'utf-8' });
-  readableStream.pipe(process.stdout);
-};
+  const rs = fs.createReadStream(pathFile);
+  rs.on('data', (chunk) => {
+    process.stdout.write(chunk.toString());
+  })
+
+  rs.on('end', ()=>{
+    process.stdout.write('\nDone');
+    process.exit();
+  })
+}
+
+
 
 await read();

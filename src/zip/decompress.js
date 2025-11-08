@@ -1,19 +1,23 @@
-import { createReadStream, createWriteStream } from 'node:fs';
-import { createGunzip } from 'node:zlib';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { pipeline } from 'node:stream/promises';
+import zlib from 'zlib';
+import { fileURLToPath } from 'url';
+import path from 'path';
+import fs from 'fs';
 
 const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __dirname = path.dirname(__filename);
+const dest = path.join(__dirname, 'files', 'fileToCompress.txt');
+const fileToUnzip = path.join(__dirname, 'files', 'archive.gz');
+const ws = fs.createWriteStream(dest);
+const rs = fs.createReadStream(fileToUnzip);
+const dc = zlib.createGunzip();
+
 
 const decompress = async () => {
-  const archivePath = join(__dirname, 'files', 'archive.gz');
-  const outputPath = join(__dirname, 'files', 'fileToCompress.txt');
-  const readableStream = createReadStream(archivePath);
-  const writableStream = createWriteStream(outputPath);
-  const gunzipStream = createGunzip();
-  await pipeline(readableStream, gunzipStream, writableStream);
+  rs.pipe(dc).pipe(ws);
 };
 
 await decompress();
+
+
+
+

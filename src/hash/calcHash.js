@@ -1,19 +1,26 @@
-import { createHash } from 'node:crypto';
-import { createReadStream } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import fs from 'fs';
+import crypto from 'crypto';
+import { fileURLToPath } from 'url';
+import path from 'path';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const file = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(file);
+const dest = path.join(__dirname, 'files', 'fileToCalculateHashFor.txt');
+const rs = fs.createReadStream(dest);
+const cryp = crypto.createHash('sha256');
+
 
 const calculateHash = async () => {
-  const filePath = join(__dirname, 'files', 'fileToCalculateHashFor.txt');
-  const stream = createReadStream(filePath);
-  const hash = createHash('sha256');
-  stream.on('data', (chunk) => hash.update(chunk));
-  stream.on('end', () => {
-    console.log(hash.digest('hex'));
+  rs.on('data',(chunk) => {
+      cryp.update(chunk);
+
+  });
+  rs.on('end',() => {
+    const result = cryp.digest('hex');
+    process.stdout.write(result);
   });
 };
+
+
 
 await calculateHash();
